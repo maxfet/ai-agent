@@ -1,0 +1,256 @@
+{
+  "source_repository": "massimo/swarm-infra",
+  "source_commit": "6b61400cce231fee106f561acc293ae3eaa11f32",
+  "application_behavior": "1.2.27",
+  "status": "offline-preparation; publication/cutover pending Human",
+  "files": [
+    {
+      "origin": "stacks/ai-agent/Dockerfile",
+      "destination": "Dockerfile",
+      "sha256": "f9133062f72db6d93bf76569894db4fb0c8b70a53041bd2f5b31cb60bb3d2513",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/requirements.txt",
+      "destination": "requirements.txt",
+      "sha256": "8ac28e39493a422ad34f6838776d3090a5f1bf6d033796ae9959a43de8e8044d",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/__init__.py",
+      "destination": "swarm_agent/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/__main__.py",
+      "destination": "swarm_agent/__main__.py",
+      "sha256": "d06aacc63efcea27d6bd32b9ef3ae9e067eb8086fddf1ca43824ee9f2f36fa1b",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/alertmanager_client.py",
+      "destination": "swarm_agent/alertmanager_client.py",
+      "sha256": "02995c4704d11ab23dbc5c60bc635927eade03a448a7267497f81cef29d04d4c",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/catalog_updater.py",
+      "destination": "swarm_agent/catalog_updater.py",
+      "sha256": "7bde4907df441d5e54c63c85b33f170f3611d8311241fad2a6d724d74c940aa9",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/config_check.py",
+      "destination": "swarm_agent/config_check.py",
+      "sha256": "ff0eece043c0aae9d573d6666cfcc9b0787fc7497138bdceb19caeafc82f7621",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/email_client.py",
+      "destination": "swarm_agent/email_client.py",
+      "sha256": "3d0c7acdf77af6f922e81a1a7c7da9e290f4256eedf4ebae5f1dc9e9eb66b223",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/episode_fingerprint.py",
+      "destination": "swarm_agent/episode_fingerprint.py",
+      "sha256": "0cca487c43566bfbabba8f1aead5683d56eac1b80a2760b666cbe6e5ead9e074",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/health.py",
+      "destination": "swarm_agent/health.py",
+      "sha256": "306e27f5fd9f375dbbfdb6e418206a993eea6bbfe6fc0650993b73a3a9d2ccc2",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_adapter.py",
+      "destination": "swarm_agent/incident_adapter.py",
+      "sha256": "e40de5e590d90df00b53b4abac7a0ad04fd4002b59b8a7d547e66e836a486dcf",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_ci_mapping.py",
+      "destination": "swarm_agent/incident_ci_mapping.py",
+      "sha256": "1641786a5a8339ab974fb0bed1f4a3eb74ea3c3facd9ca977b3c51a84883f901",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_ledger.py",
+      "destination": "swarm_agent/incident_ledger.py",
+      "sha256": "3b05354ece5af428458555227b9a51aaf2e9efdfbebcf6b64b74675b3bdd6ae7",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_link_recovery.py",
+      "destination": "swarm_agent/incident_link_recovery.py",
+      "sha256": "fb89913351cc8ed92f9ffacb843a1646dfdc42e7f31a76573be3592504ad5e7d",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_notifications.py",
+      "destination": "swarm_agent/incident_notifications.py",
+      "sha256": "0b697fa3dc191ea1b432a680ecd0d7ef4ed30a1055f9ea6dd561a21d3a4a3447",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_recovery.py",
+      "destination": "swarm_agent/incident_recovery.py",
+      "sha256": "f10bdfb4f62a853af478e77bacb6a0937b17867f2000bb706a785d04097df243",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_replay.py",
+      "destination": "swarm_agent/incident_replay.py",
+      "sha256": "7f18d3602d6647a1d7a2260940026c2c65437b90331d5b22626aa0622c975e10",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_retry.py",
+      "destination": "swarm_agent/incident_retry.py",
+      "sha256": "23c8541c05e994c9ef02de8a076f847cb7bca10b1c870bb51e1cc305a13ba327",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/incident_router.py",
+      "destination": "swarm_agent/incident_router.py",
+      "sha256": "ce1c17942199085f21e2158a7f7a017dee4e2662ad6b5e74b0406aa2e17d929e",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/llm.py",
+      "destination": "swarm_agent/llm.py",
+      "sha256": "c3cce6f06e6c815bd9444b0613d5f4b894e3d9236d243c954f093539fffccb2e",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/loki_client.py",
+      "destination": "swarm_agent/loki_client.py",
+      "sha256": "c9d18e3f805a2b6d0413394ec7fe93b3a767f5e854539cf4b17ec51471ae2654",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/orchestrator.py",
+      "destination": "swarm_agent/orchestrator.py",
+      "sha256": "9dfdd7c414e96446ac854b0a9e6d950ab19e76c1a3390e9cd5d47755c01e9bcd",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/priority.py",
+      "destination": "swarm_agent/priority.py",
+      "sha256": "ee9502bf1273f2f4918ab2e1da260a5058750074ead92ba662a8ab21aaca1d3c",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/secrets_loader.py",
+      "destination": "swarm_agent/secrets_loader.py",
+      "sha256": "0be83bf464d7b0731bfd036ded4aa144f593e5e96a2b41ae0189cf300d931c75",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/sift.py",
+      "destination": "swarm_agent/sift.py",
+      "sha256": "d8a2a2ef349c5e129fa2b99fa62dbf8ccc4d9c67e4a153482069dcba3a9c35c0",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/vector_proposals.py",
+      "destination": "swarm_agent/vector_proposals.py",
+      "sha256": "6557fb22b738bdd267fdd700faabfc2be9863b70c3132aca418fc18fb514b792",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/swarm_agent/verdict_exporter.py",
+      "destination": "swarm_agent/verdict_exporter.py",
+      "sha256": "add1aceeaebdf727463477df76e864b653a235456a175816106257e220c7d8a4",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_classification.py",
+      "destination": "test_classification.py",
+      "sha256": "fd74f17209fad5e923f9da61dfaf1a94d133f26b147ac7382f567fe3a33e31af",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_g5.py",
+      "destination": "test_g5.py",
+      "sha256": "196528343b4cbcb6834623993e6b9bcdea9d1652116270c303e3a89f2d16c27a",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_adapter.py",
+      "destination": "test_incident_adapter.py",
+      "sha256": "3626b17928b94ef20ad8bb5fd184f8de37bd1dbc73b5cdd6760513c5d87be872",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_ledger.py",
+      "destination": "test_incident_ledger.py",
+      "sha256": "d681a85f573c8696cda1b5aa168adfa1b2f0cd6c6bea55b61cefe5580079d5c4",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_link_recovery.py",
+      "destination": "test_incident_link_recovery.py",
+      "sha256": "9b9c61fdb4ac20fe8f6c2dd361962d056245e9747610a371527ec8c7d0ab735d",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_notifications.py",
+      "destination": "test_incident_notifications.py",
+      "sha256": "e52a0ca2317b4a9928451ade81ecf59deef0d7786731fd2124aa448ea57ffab6",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_recovery.py",
+      "destination": "test_incident_recovery.py",
+      "sha256": "f7431d22392447e7a7685b10649a3ffaa6ce7a74faffb11905a13aeb0429a22d",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_replay.py",
+      "destination": "test_incident_replay.py",
+      "sha256": "7462b906883decab33a0b087302ff4e10885c81d1fa8758ecef304398a1df73d",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_incident_retry.py",
+      "destination": "test_incident_retry.py",
+      "sha256": "61c1c203f1bca08903af2173531a0081a83085948b95f6118ae355215a55821b",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_llm.py",
+      "destination": "test_llm.py",
+      "sha256": "f1780773567b58075a477a2494f204cfdc3e00a62c214c12a3b4b2a461f0634a",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_notification_outbox.py",
+      "destination": "test_notification_outbox.py",
+      "sha256": "584d2cc7c16f3961d1e5ecaab4abcd5bc770d69d3b94cecc1aece91e72427f5f",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/test_secrets_loader.py",
+      "destination": "test_secrets_loader.py",
+      "sha256": "b3c0b1b29043052f44ab98c512b2812bdeaa8eff0df3b44df1511481e2722397",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/tests/__init__.py",
+      "destination": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_mode": "100644"
+    },
+    {
+      "origin": "stacks/ai-agent/tests/test_incident_first_routing.py",
+      "destination": "tests/test_incident_first_routing.py",
+      "sha256": "e8500472bbc0d42cb2514879697668dbea6569c042d73f37bc37fee71babd2de",
+      "git_mode": "100644"
+    }
+  ],
+  "reconciled_infra_commit": "83ce7d2565b10b67933dde08f7d01753e98c1b44",
+  "release_definition": "1.2.28 proposed; original 41 implementation/build/test files unchanged"
+}

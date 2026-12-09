@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "application": "ai-agent",
+  "repository": "massimo/ai-agent",
+  "build": {
+    "profile": "native-arm64-v1",
+    "dockerfile": "Dockerfile",
+    "files": [
+      "Dockerfile",
+      "requirements.txt",
+      "swarm_agent/"
+    ],
+    "smoke_file": ".mfh/smoke.py"
+  },
+  "version_file": "VERSION",
+  "contracts": {
+    "ledger_schema": 1,
+    "incident_mode": "dry_run",
+    "global_dry_run": false,
+    "outbox": "unwired",
+    "auto_silence": "disabled"
+  }
+}
