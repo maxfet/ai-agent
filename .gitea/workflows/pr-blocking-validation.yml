@@ -1,0 +1,90 @@
+name: PR Blocking Validation
+'on':
+  pull_request:
+    branches:
+    - main
+jobs:
+  blocking-checks:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Validate PR context
+      env:
+        CI_EVENT: ${{ github.event_name }}
+        CI_REPOSITORY: ${{ github.repository }}
+        CI_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        CI_BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+        CI_BASE_REF: ${{ github.event.pull_request.base.ref }}
+      run: |
+        set -euo pipefail
+        [[ "$CI_EVENT" == pull_request && "$CI_REPOSITORY" == massimo/ai-agent &&
+           "$CI_HEAD_REPO" == massimo/ai-agent && "$CI_BASE_REPO" == massimo/ai-agent &&
+           "$CI_BASE_REF" == main ]] || { echo 'STOP: unsupported PR provenance'; exit 1; }
+    - name: Checkout diagnostics
+      continue-on-error: true
+      run: |
+        getent hosts gitea
+    - name: Checkout repository
+      env:
+        GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        CI_TARGET_SHA: ${{ github.event.pull_request.head.sha }}
+        CI_HEAD_REF: ${{ github.head_ref }}
+      run: "set +x\nset -euo pipefail\n\nCANONICAL_ORIGIN=\"http://gitea:3000/massimo/ai-agent.git\"\nAUTH_DIR=\"\
+        \"\nASKPASS_PATH=\"\"\nFETCH_TOKEN=\"\"\n\ncleanup_auth() {\n  local cleanup_dir=\"${AUTH_DIR:-}\"\n  local\
+        \ cleanup_status=0\n\n  unset GITEA_TOKEN CI_FETCH_TOKEN FETCH_TOKEN GIT_ASKPASS\n  unset GIT_TERMINAL_PROMPT\
+        \ GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM\n  ASKPASS_PATH=\"\"\n  AUTH_DIR=\"\"\n\n  if [ -n \"$cleanup_dir\"\
+        \ ]; then\n    chmod -R u+rwX \"$cleanup_dir\" 2>/dev/null || cleanup_status=1\n    rm -rf -- \"$cleanup_dir\"\
+        \ 2>/dev/null || cleanup_status=1\n    [ ! -e \"$cleanup_dir\" ] || cleanup_status=1\n  fi\n  return \"\
+        $cleanup_status\"\n}\n\ncleanup_on_exit() {\n  local status=$?\n  trap - EXIT\n  cleanup_auth || status=1\n\
+        \  exit \"$status\"\n}\n\ntrap cleanup_on_exit EXIT\ntrap 'exit 129' HUP\ntrap 'exit 130' INT\ntrap 'exit\
+        \ 143' TERM\n\nif [ -z \"${GITEA_TOKEN:-}\" ]; then\n  echo \"ERROR: checkout credential missing\"\n  exit\
+        \ 1\nfi\nif [[ ! \"$GITEA_TOKEN\" =~ ^[A-Za-z0-9._~-]{20,255}$ ]]; then\n  echo \"ERROR: checkout credential\
+        \ malformed\"\n  exit 1\nfi\nFETCH_TOKEN=\"$GITEA_TOKEN\"\nunset GITEA_TOKEN\n\nif [[ ! \"${CI_TARGET_SHA:-}\"\
+        \ =~ ^[0-9a-f]{40}$ ]]; then\n  echo \"ERROR: target SHA missing or invalid\"\n  exit 1\nfi\n\nHEAD_REF=\"\
+        ${CI_HEAD_REF:-}\"\n\necho \"=== Checkout context ===\"\necho \"target_sha=${CI_TARGET_SHA}\"\necho \"head_ref=${HEAD_REF:-empty}\"\
+        \n\n[ ! -e .git ] || {\n  echo \"ERROR: checkout directory already contains Git metadata\"\n  exit 1\n}\n\
+        git init .\ngit remote add origin \"$CANONICAL_ORIGIN\"\ngit config --local gc.auto 0\n\nif [ -n \"$HEAD_REF\"\
+        \ ] && ! git check-ref-format \"refs/heads/$HEAD_REF\" >/dev/null; then\n  echo \"ERROR: invalid head ref\"\
+        \n  exit 1\nfi\n\numask 077\nAUTH_DIR=\"$(mktemp -d \"${RUNNER_TEMP:-/tmp}/ci-checkout-auth.XXXXXX\")\"\n\
+        AUTH_DIR=\"$(cd \"$AUTH_DIR\" && pwd -P)\"\ncase \"$AUTH_DIR/\" in\n  \"$PWD/\"*) echo \"ERROR: auth helper\
+        \ must be outside the checkout\"; exit 1 ;;\nesac\nchmod 700 \"$AUTH_DIR\"\nASKPASS_PATH=\"$AUTH_DIR/askpass\"\
+        \ncat >\"$ASKPASS_PATH\" <<'ASKPASS'\n#!/bin/sh\ncase \"${1:-}\" in\n  *sername*) printf '%s\\n' 'oauth2'\
+        \ ;;\n  *assword*)\n    [ -n \"${CI_FETCH_TOKEN:-}\" ] || exit 1\n    printf '%s\\n' \"$CI_FETCH_TOKEN\"\
+        \n    ;;\n  *) exit 1 ;;\nesac\nASKPASS\nchmod 700 \"$ASKPASS_PATH\"\n\nauthenticated_fetch() {\n  CI_FETCH_TOKEN=\"\
+        $FETCH_TOKEN\" \\\n  GIT_ASKPASS=\"$ASKPASS_PATH\" \\\n  GIT_TERMINAL_PROMPT=0 \\\n  GIT_CONFIG_GLOBAL=/dev/null\
+        \ \\\n  GIT_CONFIG_SYSTEM=/dev/null \\\n    git -c credential.helper= -c http.extraHeader= \\\n      -c\
+        \ http.followRedirects=false fetch \"$@\"\n}\n\n# Fetch storia completa (no --depth): il repo e' piccolo\
+        \ (~10MB) e\n# uno shallow fetch tronca la history in modo diverso tra macchine\n# (dipende da quanti commit\
+        \ sono passati dall'ultimo push), rendendo\n# 'git log -1 -- <file>' non deterministico tra sviluppo locale\n\
+        # (clone completo) e CI (shallow) \u2014 causa root di FAIL spurii su\n# 'docs/INDEX.md is stale' quando\
+        \ il file e' in realta' identico.\necho \"Fetching main...\"\nauthenticated_fetch --no-tags origin \\\n\
+        \  \"+refs/heads/main:refs/remotes/origin/main\"\n\nif [ -n \"${HEAD_REF}\" ]; then\n  echo \"Fetching PR\
+        \ head branch: ${HEAD_REF}\"\n  authenticated_fetch --no-tags origin \\\n    \"+refs/heads/${HEAD_REF}:refs/remotes/origin/${HEAD_REF}\"\
+        \nfi\n\nif ! git cat-file -e \"${CI_TARGET_SHA}^{commit}\" 2>/dev/null; then\n  echo \"Fetching exact target\
+        \ SHA...\"\n  authenticated_fetch --no-tags origin \"$CI_TARGET_SHA\"\nfi\ngit cat-file -e \"${CI_TARGET_SHA}^{commit}\"\
+        \ 2>/dev/null || {\n  echo \"ERROR: target SHA unavailable from canonical repository\"\n  exit 1\n}\n\n\
+        if ! cleanup_auth; then\n  echo \"ERROR: checkout credential cleanup failed\"\n  exit 1\nfi\ntrap - EXIT\
+        \ HUP INT TERM\n\n[ \"$(git remote get-url origin)\" = \"$CANONICAL_ORIGIN\" ] || {\n  echo \"ERROR: non-canonical\
+        \ origin after fetch\"\n  exit 1\n}\n\ngit checkout --detach \"$CI_TARGET_SHA\"\n[ \"$(git rev-parse HEAD)\"\
+        \ = \"$CI_TARGET_SHA\" ] || {\n  echo \"ERROR: checked out SHA does not match target\"\n  exit 1\n}\necho\
+        \ \"Checked out target SHA: ${CI_TARGET_SHA}\"\n\necho \"Commit: $(git log --oneline -1)\"\necho \"Checkout\
+        \ completed\"\n"
+    - name: Run CI checkout credential tests
+      run: |
+        bash scripts/test-ci-checkout-credentials.sh
+    - name: Select and run application checks
+      env:
+        CI_BASE: ${{ github.event.pull_request.base.sha }}
+        CI_HEAD: ${{ github.event.pull_request.head.sha }}
+      run: |
+        set -euo pipefail
+        # Python and PyYAML already belong to the existing QNAP CI tools image.
+        python3 -c 'import yaml'
+        python3 scripts/ci/select_tests.py --base "$CI_BASE" --head "$CI_HEAD" --run
+    - name: Report selection and exclusions
+      if: always()
+      run: |
+        set -euo pipefail
+        if [[ -f .ci/selection.json ]]; then
+          cat .ci/selection.json
+          cat .ci/selection.json >> "${GITHUB_STEP_SUMMARY:-/tmp/ai-agent-ci-summary.md}"
+        fi

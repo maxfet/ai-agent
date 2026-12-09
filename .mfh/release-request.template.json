@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "request_id": "<unique-request-id>",
+  "operation": "build_publish",
+  "application": "ai-agent",
+  "source": {
+    "repository": "massimo/ai-agent",
+    "commit": "<approved-app-commit>"
+  },
+  "version": "1.2.28",
+  "change": {
+    "repository": "massimo/ai-agent",
+    "commit": "<same-app-commit>",
+    "path": "changes/CHANGE-20261208-standalone-release.md"
+  },
+  "infrastructure_commit": "<approved-current-infra-main>",
+  "target": "ai-agent",
+  "digest": null,
+  "profile": {
+    "id": "ai-agent-build-publish-v1",
+    "revision": 1
+  },
+  "mandate_ref": "<assigned-live-work-package-comment>",
+  "artifact_receipt": null
+}
