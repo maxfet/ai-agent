@@ -98,6 +98,11 @@ class WorkflowTests(unittest.TestCase):
  def test_context_and_gate_negatives(self):
   from check_package import validate_workflow
   mutations=[
+   lambda d:d['jobs']['blocking-checks'].update({'runs-on':'ubuntu-latest'}),
+   lambda d:d['jobs']['blocking-checks'].update({'runs-on':'mfh-deploy'}),
+   lambda d:d['jobs']['blocking-checks'].update({'runs-on':'mfh-ci:host'}),
+   lambda d:d['jobs']['blocking-checks'].update({'runs-on':['mfh-ci']}),
+   lambda d:d['jobs']['blocking-checks'].update({'runs-on':None}),
    lambda d:d.update(name='other'),
    lambda d:d['jobs']['blocking-checks'].update({'continue-on-error':True}),
    lambda d:d['jobs']['blocking-checks']['steps'][4].update({'if':False}),
