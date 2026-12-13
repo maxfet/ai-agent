@@ -13,7 +13,7 @@ def validate_workflow(data):
     if data.get('name')!='PR Blocking Validation' or list(data.get('jobs',{}))!=['blocking-checks']:
         raise ValueError('required context drift')
     job=data['jobs']['blocking-checks']
-    if job.get('continue-on-error') or 'if' in job or job.get('runs-on')!='ubuntu-latest':
+    if job.get('continue-on-error') or 'if' in job or job.get('runs-on')!='mfh-ci':
         raise ValueError('Blocking runner/gate drift')
     steps=job['steps']
     expected=['Validate PR context','Checkout diagnostics','Checkout repository',

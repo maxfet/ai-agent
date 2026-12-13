@@ -6,9 +6,14 @@ main. Retain the emitted full context `PR Blocking Validation / blocking-checks
 independent approval in app branch protection, with no agent/admin bypass.
 No Advisory copy or infrastructure checker is necessary in the new repo.
 
-Use the existing QNAP `ubuntu-latest` runner label and its CI tools image
+Use the existing QNAP advisory runner through `mfh-ci` and its CI tools image
 (Python 3.11+, Git, Bash, PyYAML already installed). No apt/pip provisioning,
 Docker, deployment secrets, external SDK/live API tests or additional runner.
+The temporary `ubuntu-latest` alias remains on that same runner during the
+coordinated #872 migration. `mfh-deploy` belongs only to the separate deploy
+runner; this workflow cannot route there. Image certification and technical
+activation are governed by the [canonical infrastructure procedure](http://192.168.3.4:3000/massimo/swarm-infra/src/commit/02bf92f50c8950d4a7cbfbae57b1119cea7f8d50/Container%20Station/gitea-runner/ci-tools/README.md)
+and the [specific execution steering](http://192.168.3.4:3000/massimo/swarm-infra/issues/872#issuecomment-8830).
 Offline application tests mock external boundaries and use existing compatibility
 paths without installed SDKs. They do not prove image/SDK integration; native
 ARM64 image smoke remains a separate release gate.
