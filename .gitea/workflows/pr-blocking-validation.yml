@@ -77,9 +77,66 @@ jobs:
         CI_HEAD: ${{ github.event.pull_request.head.sha }}
       run: |
         set -euo pipefail
-        # Python and PyYAML already belong to the existing QNAP CI tools image.
-        python3 -c 'import yaml'
-        python3 scripts/ci/select_tests.py --base "$CI_BASE" --head "$CI_HEAD" --run
+        unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+        unset GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_REPLACE_REF_BASE
+        export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+        export GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0
+        [[ "$CI_BASE" =~ ^[0-9a-f]{40}$ && "$CI_HEAD" =~ ^[0-9a-f]{40}$ ]]
+        [ "$(git remote get-url origin)" = 'http://gitea:3000/massimo/ai-agent.git' ]
+        [ "$(git rev-parse --is-shallow-repository)" = false ]
+        [ "$(git rev-parse HEAD)" = "$CI_HEAD" ]
+        git cat-file -e "$CI_BASE^{commit}"
+        git merge-base --is-ancestor "$CI_BASE" refs/remotes/origin/main
+        mapfile -t merge_bases < <(git merge-base --all "$CI_BASE" "$CI_HEAD")
+        [ "${#merge_bases[@]}" -eq 1 ]
+        umask 077
+        policy_dir=$(mktemp -d "${RUNNER_TEMP:-/tmp}/mfh-app-base-policy.XXXXXX")
+        trap 'rm -rf -- "$policy_dir"' EXIT
+        git show "$CI_BASE:scripts/ci/select_tests.py" > "$policy_dir/policy.py"
+        if grep -Fxq 'POLICY_PROTOCOL = 2' "$policy_dir/policy.py"; then
+          python3 -I "$policy_dir/policy.py" --root "$PWD" --base "$CI_BASE" --head "$CI_HEAD" --run
+        else
+          python3 - "$CI_BASE" "$CI_HEAD" "${merge_bases[0]}" "$policy_dir/policy.py" <<'MFH_BOOTSTRAP'
+        import hashlib,json,os,pathlib,re,subprocess,sys,unittest
+        root=pathlib.Path.cwd(); base,head,ancestor,policy=sys.argv[1:]
+        test_root=root/'tests'
+        if test_root.is_symlink() or any(p.is_symlink() for p in test_root.rglob('*')):
+            raise SystemExit('linked test inputs are unsupported')
+        tests=sorted(root.glob('test_*.py'))+sorted(test_root.rglob('test_*.py'))
+        if not tests: raise SystemExit('empty application suite')
+        for path in root.rglob('test_*.py'):
+            parts=path.relative_to(root).parts
+            if parts[0] in ('.git','.venv','__pycache__') or parts[:2] == ('scripts','ci'): continue
+            if path not in tests: raise SystemExit('unclassified test location')
+        for path in tests:
+            relative=path.relative_to(root)
+            if not path.is_file() or path.is_symlink() or any(not p.isidentifier() for p in relative.with_suffix('').parts):
+                raise SystemExit('invalid test path')
+            parent=path.parent
+            while parent != root:
+                if not (parent/'__init__.py').is_file(): raise SystemExit('unimportable nested test')
+                parent=parent.parent
+        tracked=subprocess.check_output(['git','ls-tree','-r','--name-only','-z',head]).split(b'\0')
+        tracked=sorted(os.fsdecode(p) for p in tracked if p and (os.fsdecode(p).startswith('test_') or os.fsdecode(p).startswith('tests/')) and os.fsdecode(p).split('/')[-1].startswith('test_') and os.fsdecode(p).endswith('.py'))
+        names=sorted(str(p.relative_to(root)) for p in tests)
+        if names != tracked: raise SystemExit('HEAD and discovery differ')
+        changed=sorted(set(os.fsdecode(p) for p in subprocess.check_output(['git','diff','--no-ext-diff','--no-textconv','--no-renames','--name-only','-z',ancestor,head]).split(b'\0') if p))
+        report={'mode':'full','selected':names,'excluded':{},'changed':changed,
+                'reasons':['BASE lacks policy protocol 2; bootstrap full'],
+                'base':base,'head':head,'merge_base':ancestor,
+                'diff_sha256':hashlib.sha256(json.dumps(changed).encode()).hexdigest(),
+                'policy_sha256':hashlib.sha256(pathlib.Path(policy).read_bytes()).hexdigest()}
+        (root/'.ci').mkdir(exist_ok=True)
+        (root/'.ci/selection.json').write_text(json.dumps(report,indent=2)+'\n')
+        print(json.dumps(report,indent=2),flush=True)
+        subprocess.run([sys.executable,'scripts/ci/check_package.py'],check=True)
+        code=('import sys,unittest; s=unittest.TestLoader().discover(sys.argv[1],pattern="test_*.py"); '
+              'n=s.countTestCases(); print("discovered tests:",n,flush=True); '
+              'sys.exit(0 if n and unittest.TextTestRunner(verbosity=2).run(s).wasSuccessful() else 1)')
+        for directory in ('scripts/ci','.'):
+            subprocess.run([sys.executable,'-c',code,directory],check=True)
+        MFH_BOOTSTRAP
+        fi
     - name: Report selection and exclusions
       if: always()
       run: |

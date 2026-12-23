@@ -1,0 +1,172 @@
+# Human approval and merge activate this weekly full regression.
+name: Weekly Full Regression
+'on':
+  schedule:
+    - cron: '0 4 * * 0'
+jobs:
+  weekly-full:
+    runs-on: mfh-ci
+    steps:
+      - name: Validate scheduled context
+        run: |
+          set -euo pipefail
+          [ "${GITHUB_EVENT_NAME:-}" = schedule ]
+          [ "${GITHUB_REPOSITORY:-}" = massimo/ai-agent ]
+          [ "${GITHUB_REF:-}" = refs/heads/main ]
+      - name: Checkout repository
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          CI_TARGET_SHA: ${{ github.sha }}
+          CI_HEAD_REF: ''
+        run: |
+          set +x
+          set -euo pipefail
+
+          CANONICAL_ORIGIN="http://gitea:3000/massimo/ai-agent.git"
+          AUTH_DIR=""
+          ASKPASS_PATH=""
+          FETCH_TOKEN=""
+
+          cleanup_auth() {
+            local cleanup_dir="${AUTH_DIR:-}"
+            local cleanup_status=0
+
+            unset GITEA_TOKEN CI_FETCH_TOKEN FETCH_TOKEN GIT_ASKPASS
+            unset GIT_TERMINAL_PROMPT GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+            ASKPASS_PATH=""
+            AUTH_DIR=""
+
+            if [ -n "$cleanup_dir" ]; then
+              chmod -R u+rwX "$cleanup_dir" 2>/dev/null || cleanup_status=1
+              rm -rf -- "$cleanup_dir" 2>/dev/null || cleanup_status=1
+              [ ! -e "$cleanup_dir" ] || cleanup_status=1
+            fi
+            return "$cleanup_status"
+          }
+
+          cleanup_on_exit() {
+            local status=$?
+            trap - EXIT
+            cleanup_auth || status=1
+            exit "$status"
+          }
+
+          trap cleanup_on_exit EXIT
+          trap 'exit 129' HUP
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+
+          if [ -z "${GITEA_TOKEN:-}" ]; then
+            echo "ERROR: checkout credential missing"
+            exit 1
+          fi
+          if [[ ! "$GITEA_TOKEN" =~ ^[A-Za-z0-9._~-]{20,255}$ ]]; then
+            echo "ERROR: checkout credential malformed"
+            exit 1
+          fi
+          FETCH_TOKEN="$GITEA_TOKEN"
+          unset GITEA_TOKEN
+
+          if [[ ! "${CI_TARGET_SHA:-}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: target SHA missing or invalid"
+            exit 1
+          fi
+
+          HEAD_REF="${CI_HEAD_REF:-}"
+
+          echo "=== Checkout context ==="
+          echo "target_sha=${CI_TARGET_SHA}"
+          echo "head_ref=${HEAD_REF:-empty}"
+
+          [ ! -e .git ] || {
+            echo "ERROR: checkout directory already contains Git metadata"
+            exit 1
+          }
+          git init .
+          git remote add origin "$CANONICAL_ORIGIN"
+          git config --local gc.auto 0
+
+          if [ -n "$HEAD_REF" ] && ! git check-ref-format "refs/heads/$HEAD_REF" >/dev/null; then
+            echo "ERROR: invalid head ref"
+            exit 1
+          fi
+
+          umask 077
+          AUTH_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/ci-checkout-auth.XXXXXX")"
+          AUTH_DIR="$(cd "$AUTH_DIR" && pwd -P)"
+          case "$AUTH_DIR/" in
+            "$PWD/"*) echo "ERROR: auth helper must be outside the checkout"; exit 1 ;;
+          esac
+          chmod 700 "$AUTH_DIR"
+          ASKPASS_PATH="$AUTH_DIR/askpass"
+          cat >"$ASKPASS_PATH" <<'ASKPASS'
+          #!/bin/sh
+          case "${1:-}" in
+            *sername*) printf '%s\n' 'oauth2' ;;
+            *assword*)
+              [ -n "${CI_FETCH_TOKEN:-}" ] || exit 1
+              printf '%s\n' "$CI_FETCH_TOKEN"
+              ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+          chmod 700 "$ASKPASS_PATH"
+
+          authenticated_fetch() {
+            CI_FETCH_TOKEN="$FETCH_TOKEN" \
+            GIT_ASKPASS="$ASKPASS_PATH" \
+            GIT_TERMINAL_PROMPT=0 \
+            GIT_CONFIG_GLOBAL=/dev/null \
+            GIT_CONFIG_SYSTEM=/dev/null \
+              git -c credential.helper= -c http.extraHeader= \
+                -c http.followRedirects=false fetch "$@"
+          }
+
+          # Fetch storia completa (no --depth): il repo e' piccolo (~10MB) e
+          # uno shallow fetch tronca la history in modo diverso tra macchine
+          # (dipende da quanti commit sono passati dall'ultimo push), rendendo
+          # 'git log -1 -- <file>' non deterministico tra sviluppo locale
+          # (clone completo) e CI (shallow) — causa root di FAIL spurii su
+          # 'docs/INDEX.md is stale' quando il file e' in realta' identico.
+          echo "Fetching main..."
+          authenticated_fetch --no-tags origin \
+            "+refs/heads/main:refs/remotes/origin/main"
+
+          if [ -n "${HEAD_REF}" ]; then
+            echo "Fetching PR head branch: ${HEAD_REF}"
+            authenticated_fetch --no-tags origin \
+              "+refs/heads/${HEAD_REF}:refs/remotes/origin/${HEAD_REF}"
+          fi
+
+          if ! git cat-file -e "${CI_TARGET_SHA}^{commit}" 2>/dev/null; then
+            echo "Fetching exact target SHA..."
+            authenticated_fetch --no-tags origin "$CI_TARGET_SHA"
+          fi
+          git cat-file -e "${CI_TARGET_SHA}^{commit}" 2>/dev/null || {
+            echo "ERROR: target SHA unavailable from canonical repository"
+            exit 1
+          }
+
+          if ! cleanup_auth; then
+            echo "ERROR: checkout credential cleanup failed"
+            exit 1
+          fi
+          trap - EXIT HUP INT TERM
+
+          [ "$(git remote get-url origin)" = "$CANONICAL_ORIGIN" ] || {
+            echo "ERROR: non-canonical origin after fetch"
+            exit 1
+          }
+
+          git checkout --detach "$CI_TARGET_SHA"
+          [ "$(git rev-parse HEAD)" = "$CI_TARGET_SHA" ] || {
+            echo "ERROR: checked out SHA does not match target"
+            exit 1
+          }
+          echo "Checked out target SHA: ${CI_TARGET_SHA}"
+
+          echo "Commit: $(git log --oneline -1)"
+          echo "Checkout completed"
+      - name: Run full application regression
+        run: |
+          python3 scripts/ci/select_tests.py --full-scheduled
