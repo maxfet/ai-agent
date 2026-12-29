@@ -40,3 +40,7 @@ Do not expose secrets or raw sensitive payloads in evidence.
 
 Report issue/branch/SHA, scope, tests/CI, OKF impact, limits and Human gates;
 finish `CHATGPT HANDOFF REQUIRED`. Green CI grants no runtime or merge authority.
+
+The shared #886 delivery proposal becomes effective only after coordinated
+review, merge and operational GO. Until then verify the installed hook: older
+snapshots may publish automatically on commit. See `docs/agent-routing.md`.

@@ -78,3 +78,14 @@ together, preserving the existing `PR Blocking Validation / blocking-checks
 (pull_request)` required context. Human disables any already active schedule
 through the authorized path. No application runtime, image or registry change is
 part of this proposal. CI success is evidence for its exact HEAD, not deployment.
+
+## Latest HEAD feasibility (#886)
+
+The coordinated #886 proposal keeps the required context and existing workflow
+unchanged. Native workflow concurrency is not activated: a stale rerun or
+out-of-order event can contend for the same PR/workflow group before any job
+step verifies current HEAD. Server behavior, cancellation cleanup and runner
+support remain unqualified. See infrastructure `docs/runbooks/delivery-explicit-886.md`
+for the evidence, counterexample and controlled acceptance plan. Capacity 2
+(#954) remains downstream of latest HEAD acceptance; the weekly schedule is not
+changed by this proposal. CI success remains tied to the exact HEAD.
