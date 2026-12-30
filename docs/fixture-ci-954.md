@@ -7,3 +7,5 @@ Second revision for concurrent isolation qualification.
 Third revision for queue and isolation qualification.
 
 Fourth revision to obsolete a queued run.
+
+Queue fixture under two occupied runner slots.
