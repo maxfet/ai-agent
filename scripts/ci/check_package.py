@@ -45,7 +45,7 @@ def validate_workflow(data):
                  'CI_BASE_REF':'${{ github.event.pull_request.base.ref }}'}
     if steps[0]['env'] != context_env or hashlib.sha256(steps[0]['run'].encode()).hexdigest() != 'c41f2eb4d954136271f053c18333d5939e0d8718283dd8573b6b5dfa4a7d5d38':
         raise ValueError('PR provenance guard drift')
-    if hashlib.sha256(steps[2]['run'].encode()).hexdigest() != '16795851351f7db7a9b3bef1cf3895d38e83f15c9bd6739d1f84c34c2d2eb987':
+    if hashlib.sha256(steps[2]['run'].encode()).hexdigest() != '9a5c548a9af829d9927d46f6770640c4ffd7150a96331a416f8a5ba0d838b35e':
         raise ValueError('checkout implementation drift')
     if steps[3]['run'] != 'bash scripts/test-ci-checkout-credentials.sh\n':
         raise ValueError('checkout regression missing')
@@ -79,9 +79,11 @@ def validate_weekly(data, pr):
     guard = 'set -euo pipefail\n[ "${GITHUB_EVENT_NAME:-}" = schedule ]\n[ "${GITHUB_REPOSITORY:-}" = massimo/ai-agent ]\n[ "${GITHUB_REF:-}" = refs/heads/main ]\n'
     if steps[0] != {'name':'Validate scheduled context','run':guard}:
         raise ValueError('weekly provenance guard drift')
-    pr_checkout = pr['jobs']['blocking-checks']['steps'][2]['run']
     expected_env = {'GITEA_TOKEN':'${{ secrets.GITEA_TOKEN }}','CI_TARGET_SHA':'${{ github.sha }}','CI_HEAD_REF':''}
-    if steps[1] != {'name':'Checkout repository','env':expected_env,'run':pr_checkout}:
+    weekly_checkout = steps[1]
+    if (set(weekly_checkout) != {'name','env','run'} or weekly_checkout['name'] != 'Checkout repository'
+        or weekly_checkout['env'] != expected_env
+        or hashlib.sha256(weekly_checkout['run'].encode()).hexdigest() != '16795851351f7db7a9b3bef1cf3895d38e83f15c9bd6739d1f84c34c2d2eb987'):
         raise ValueError('weekly checkout drift')
     if steps[2] != {'name':'Run full application regression','run':'python3 scripts/ci/select_tests.py --full-scheduled\n'}:
         raise ValueError('weekly regression entrypoint drift')
