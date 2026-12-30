@@ -29,3 +29,5 @@ the assigned feature worktree. A lock coordinates only cooperating local
 worktrees; uncertain pushes/PR creation require read-back before retry. No
 supervisor fallback, force push, self-approval or merge. Activation and rollback
 are governed by the versioned infrastructure plan `docs/runbooks/delivery-explicit-886.md`.
+
+The shared #886 snapshot includes a targeted obsolete-run helper. It never makes a denied or uncertain cancellation a reason to recreate a PR or repeat delivery. Its activation, rollback and the live acceptance of writer races and cancellation permissions are governed by the infrastructure runbook.

@@ -79,13 +79,6 @@ together, preserving the existing `PR Blocking Validation / blocking-checks
 through the authorized path. No application runtime, image or registry change is
 part of this proposal. CI success is evidence for its exact HEAD, not deployment.
 
-## Latest HEAD feasibility (#886)
+## Latest HEAD (#886 proposal)
 
-The coordinated #886 proposal keeps the required context and existing workflow
-unchanged. Native workflow concurrency is not activated: a stale rerun or
-out-of-order event can contend for the same PR/workflow group before any job
-step verifies current HEAD. Server behavior, cancellation cleanup and runner
-support remain unqualified. See infrastructure `docs/runbooks/delivery-explicit-886.md`
-for the evidence, counterexample and controlled acceptance plan. Capacity 2
-(#954) remains downstream of latest HEAD acceptance; the weekly schedule is not
-changed by this proposal. CI success remains tied to the exact HEAD.
+PR Blocking checks the event HEAD against the canonical branch fetched with the existing reader credential before checkout and test selection. Missing or obsolete HEAD fails, never SUCCESS. After activation of the reviewed shared worker snapshot, explicit delivery may cancel only verified obsolete PR Validation runs through the targeted native endpoint; denied or uncertain cancellation is LIMIT and does not undo the delivery. Native group concurrency remains disabled: stale reruns or reordered events could otherwise cancel the current run. The server permission, runner cancellation cleanup and residual writer race require controlled live acceptance after review, merge and GO. See infrastructure `docs/runbooks/delivery-explicit-886.md`; weekly schedule and #954 remain outside scope.
