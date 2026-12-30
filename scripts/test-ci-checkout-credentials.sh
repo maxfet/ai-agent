@@ -507,7 +507,8 @@ for workflow in pr-blocking-validation; do
     run_case "$workflow" "$checkout_script" invalid-ref valid "$TARGET_SHA" 'bad ref' ok failure
     run_case "$workflow" "$checkout_script" preexisting-git valid "$TARGET_SHA" feature/fixture ok failure
     run_case "$workflow" "$checkout_script" success valid "$TARGET_SHA" feature/fixture ok success
-    run_case "$workflow" "$checkout_script" exact-sha-fallback valid "$TARGET_SHA" '' ok success
+    run_case "$workflow" "$checkout_script" missing-pr-ref valid "$TARGET_SHA" '' ok failure
+    run_case "$workflow" "$checkout_script" obsolete-pr-head valid "$TARGET_SHA" feature/advanced ok failure
     run_case "$workflow" "$checkout_script" unavailable-sha valid ffffffffffffffffffffffffffffffffffffffff main ok failure
     run_case "$workflow" "$checkout_script" fetch-failure valid "$TARGET_SHA" feature/fixture fail failure
     run_case "$workflow" "$checkout_script" head-mismatch valid "$TARGET_SHA" feature/fixture ok failure true

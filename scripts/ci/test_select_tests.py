@@ -214,6 +214,17 @@ class WorkflowTests(unittest.TestCase):
   for mutation in mutations:
    data=copy.deepcopy(self.data);mutation(data)
    with self.subTest(data=data),self.assertRaises(ValueError):validate_workflow(data)
+ def test_stale_guard_is_mandatory_only_for_pr(self):
+  import yaml
+  from check_package import validate_workflow, validate_weekly
+  pr=copy.deepcopy(self.data)
+  checkout=pr['jobs']['blocking-checks']['steps'][2]
+  self.assertIn('[ "$CURRENT_HEAD" = "$CI_TARGET_SHA" ]',checkout['run'])
+  checkout['run']=checkout['run'].replace('[ "$CURRENT_HEAD" = "$CI_TARGET_SHA" ]','true')
+  with self.assertRaises(ValueError):validate_workflow(pr)
+  weekly=yaml.safe_load((selector.ROOT/'.gitea/workflows/weekly-full-regression.yml').read_text())
+  self.assertNotIn('CURRENT_HEAD',weekly['jobs']['weekly-full']['steps'][1]['run'])
+  validate_weekly(weekly,self.data)
  def test_pr_provenance(self):
   step=self.data['jobs']['blocking-checks']['steps'][0]
   env=os.environ|{'CI_EVENT':'pull_request','CI_REPOSITORY':'massimo/ai-agent','CI_HEAD_REPO':'massimo/ai-agent','CI_BASE_REPO':'massimo/ai-agent','CI_BASE_REF':'main'}
